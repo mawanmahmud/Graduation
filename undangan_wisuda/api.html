@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Tamu Undangan Wisuda (Frontend)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            text-align: center;
+        }
+        form {
+            display: grid;
+            gap: 10px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ccc;
+            margin-bottom: 20px;
+        }
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 10px 15px;
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #4cae4c;
+        }
+        #ucapan-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .ucapan-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #e9ecef;
+        }
+        .ucapan-item strong {
+            display: block;
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .ucapan-item .status {
+            font-style: italic;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🎉 Buku Tamu & Ucapan Selamat 🎉</h2>
+        
+        <form id="form-ucapan">
+            <label for="nama">Nama:</label>
+            <input type="text" id="nama" name="nama" required>
+
+            <label for="status">Status Kehadiran:</label>
+            <select id="status" name="status">
+                <option value="Hadir">Hadir</option>
+                <option value="Tidak Hadir">Tidak Hadir</option>
+                <option value="Ragu-ragu">Ragu-ragu</option>
+            </select>
+
+            <label for="pesan">Pesan/Ucapan:</label>
+            <textarea id="pesan" name="pesan" rows="4" required></textarea>
+
+            <button type="submit">Kirim Ucapan</button>
+            <p id="message" style="color: green; text-align: center;"></p>
+        </form>
+
+        <h3>Daftar Ucapan Tamu</h3>
+        <div id="ucapan-list">
+            <p style="text-align: center;">Memuat data...</p>
+        </div>
+
+    </div>
+
+    <script>
+        // API_URL menunjuk ke file PHP yang berisi logika koneksi database
+        const API_URL = 'api.php'; 
+
+        // Fungsi untuk mengambil dan menampilkan data ucapan (GET Request)
+        async function fetchUcapan() {
+            const listElement = document.getElementById('ucapan-list');
+            listElement.innerHTML = '<p style="text-align: center;">Memuat data...</p>';
+
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                
+                // Hapus pesan loading dan tampilkan data
+                listElement.innerHTML = ''; 
+                
+                if (data.length === 0) {
+                    listElement.innerHTML = '<p style="text-align: center;">Belum ada ucapan.</p>';
+                } else {
+                    data.forEach(ucapan => {
+                        const item = document.createElement('div');
+                        item.className = 'ucapan-item';
+                        item.innerHTML = `
+                            <strong>${ucapan.nama}</strong> 
+                            <span class="status">Status: ${ucapan.status_kehadiran}</span>
+                            <p>${ucapan.pesan}</p>
+                            <small>(${ucapan.tanggal_input || 'Tanggal tidak tersedia'})</small>
+                        `;
+                        listElement.appendChild(item);
+                    });
+                }
+
+            } catch (error) {
+                console.error("Gagal mengambil data ucapan:", error);
+                listElement.innerHTML = `<p style="color: red; text-align: center;">Error: Gagal memuat data ucapan. (${error.message})</p>`;
+            }
+        }
+
+        // Fungsi untuk mengirim data ucapan (POST Request)
+        document.getElementById('form-ucapan').addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const messageElement = document.getElementById('message');
+            messageElement.textContent = 'Mengirim...';
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    body: formData 
+                });
+
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    messageElement.textContent = 'Ucapan berhasil dikirim!';
+                    form.reset(); 
+                    fetchUcapan(); 
+                } else {
+                    messageElement.textContent = `Gagal: ${result.message || 'Terjadi kesalahan saat menyimpan.'}`;
+                    messageElement.style.color = 'red';
+                }
+
+            } catch (error) {
+                console.error("Gagal mengirim ucapan:", error);
+                messageElement.textContent = 'Error koneksi. Gagal mengirim ucapan.';
+                messageElement.style.color = 'red';
+            }
+            // Reset pesan setelah beberapa saat
+            setTimeout(() => {
+                messageElement.textContent = '';
+                messageElement.style.color = 'green';
+            }, 5000);
+        });
+
+        // Panggil fungsi untuk memuat data saat halaman dimuat
+        fetchUcapan();
+
+    </script>
+</body>
+</html>

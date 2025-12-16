@@ -1,0 +1,72 @@
+/* style.css */
+
+/* Import Font */
+body {
+    font-family: 'Poppins', sans-serif;
+    color: #f8fafc; /* Teks Putih Terang */
+    margin: 0;
+    
+    /* --- BACKGROUND CODINGAN: ROYAL ART DECO --- */
+    background-color: #020c1b; /* Dasar: Deep Navy */
+    
+    background-image: 
+        /* 1. DEKORASI SUDUT KIRI ATAS (EMAS) */
+        linear-gradient(135deg, rgba(212, 175, 55, 0.9) 0%, rgba(212, 175, 55, 0.9) 5px, transparent 5px, transparent 15px, rgba(212, 175, 55, 0.4) 15px, rgba(212, 175, 55, 0.4) 16px, transparent 16px),
+        
+        /* 2. DEKORASI SUDUT KANAN BAWAH (EMAS) */
+        linear-gradient(-45deg, rgba(212, 175, 55, 0.9) 0%, rgba(212, 175, 55, 0.9) 5px, transparent 5px, transparent 15px, rgba(212, 175, 55, 0.4) 15px, rgba(212, 175, 55, 0.4) 16px, transparent 16px),
+
+        /* 3. TEKSTUR "SATIN" (GARIS MIRING HALUS) */
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 10px),
+
+        /* 4. GRADIEN CAHAYA BIRU (GLOW) */
+        radial-gradient(circle at center, #0d2559 0%, transparent 80%);
+        
+    background-attachment: fixed; /* Background diam saat discroll */
+    min-height: 100vh;
+}
+
+h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+/* --- EFEK KACA (Glassmorphism) --- */
+.glass-box-dark {
+    background: rgba(2, 12, 27, 0.6); 
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(212, 175, 55, 0.2); /* Border Emas Tipis */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.glass-box-light {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(212, 175, 55, 0.15); 
+    backdrop-filter: blur(5px);
+}
+
+/* --- GALERI TENGAH --- */
+.gallery-container {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-left: calc(50% - 10rem); 
+    padding-right: calc(50% - 10rem);
+    gap: 2rem;
+}
+.gallery-item {
+    scroll-snap-align: center;
+    flex-shrink: 0;
+    width: 20rem;
+}
+
+/* Animasi & Utilitas */
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.animate-spin-slow { animation: spin 4s linear infinite; }
+.paused-animation { animation-play-state: paused; }
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #020c1b; }
+::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #ca8a04, #fbbf24); border-radius: 4px; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
